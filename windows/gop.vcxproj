@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{8074F13B-ABF7-54EE-A9EC-0CFAFD703294}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="engine.props" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>GOP_EXPORT;HAVE_CONFIG_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\gop.cpp" />
+    <ClCompile Include="..\audio.cpp" />
+    <ClInclude Include="..\gop.h" />
+    <ClInclude Include="..\calibration.h" />
+    <ClInclude Include="..\phone_model.h" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\acmod.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\allphone_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\bin_mdef.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\vad\vad_gmm.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\vad\webrtc_vad.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\vad\vad_filterbank.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\vad\vad_core.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\vad\vad_sp.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\division_operations.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\resample_48khz.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\resample.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\resample_fractional.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\downsample_fast.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\min_max_operations.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\cross_correlation.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\vector_scaling_operations.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\resample_by_2_internal.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\energy.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\spl_inl.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\common_audio\signal_processing\get_scaling_square.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\dict2pid.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\dict.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_sigproc.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fixlog.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_warp_inverse_linear.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_noise.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_warp.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_interface.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_warp_affine.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\yin.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fe\fe_warp_piecewise_linear.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\feat\cmn.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\feat\agc.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\feat\cmn_live.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\feat\feat.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\feat\lda.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fsg_history.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fsg_lextree.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\fsg_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\hmm.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\kws_detections.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\kws_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\lm_trie_quant.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\ngram_model_trie.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\fsg_model.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\jsgf.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\ngram_model_set.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\ngrams_raw.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\jsgf_scanner.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\bitarr.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\ngram_model.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\lm_trie.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\lm\jsgf_parser.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\mdef.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ms_gauden.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ms_mgau.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ms_senone.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ngram_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ngram_search_fwdflat.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ngram_search_fwdtree.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\phone_loop_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\pocketsphinx.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_alignment.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_config.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_endpointer.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_lattice.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_mllr.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ps_vad.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\ptm_mgau.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\s2_semi_mgau.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\state_align_search.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\tmat.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\strfuncs.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\dtoa.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\case.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\filename.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\slamch.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\cmd_ln.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\blas_lite.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\blkarray_list.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\vector.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\mmio.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\hash_table.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\err.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\ckd_alloc.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\slapack_lite.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\matrix.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\bio.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\heap.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\priority_queue.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\bitvec.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\profile.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\errno.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\logmath.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\glist.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\f2c_lite.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\listelem_alloc.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\pio.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\genrand.c" />
+    <ClCompile Include="..\vendor\pocketsphinx\src\util\soundfiles.c" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="deploy.targets" />
+</Project>

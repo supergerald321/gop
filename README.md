@@ -51,12 +51,7 @@ Single-word choices use a stricter transform of phone evidence and temporal conf
 
 ## Other platform targets
 
-Windows uses WinMM waveIn and a static MSVC runtime. An example configuration for an installed XP-capable toolset is below. Use the DLL and C header for cross-compiler integration. The decoder contains C code that may require a newer compiler than VS2010.
-
-```sh
-cmake -S . -B win -G "Visual Studio 15 2017" -A Win32 -T v141_xp -DGOP_SHARED=ON
-cmake --build win --config Release
-```
+For offline Visual Studio 2019 builds, open [windows/gop.sln](windows/gop.sln) or run `windows\build.cmd x86` from Developer Command Prompt for VS 2019. The [Windows instructions](windows/README.md) cover requirements, x64, testing and deployment. The v142 solution uses WinMM waveIn and a static Release runtime. Windows XP requires a separate XP-capable toolset.
 
 Android uses the NDK and [Speech.java](android/Speech.java) in package org.gop. Copy model files to an app-private readable directory, declare RECORD_AUDIO and obtain microphone permission, and call record on a worker thread. Supply zero, one or several prompts as with the CLI. Call close when finished. Java handles capture on Android. Example for an NDK supporting API 16 and ARMv7 follows. For arm64-v8a use API 21 or higher and a fresh build directory.
 

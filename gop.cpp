@@ -432,13 +432,13 @@ static int assess(gop_engine *e,const char *const *items,int n,bool choice,gop_r
             e->result.phones.swap(r.phones);
         } else second=max(second,value);
     }
+    if (index>=0 && n) out->recognition=best;
     if (index<0 || best<e->options.min_match ||
         (choice && (best==second || best-second<e->options.margin))) return GOP_REJECTED;
     Report &r=e->result;
     out->text=r.keep(texts[index]);
     out->choice=choice ? index : -1;
     out->score=r.score;
-    if (n) out->recognition=best;
     out->assessment=r.confidence*min(1.f,float(e->voiced)/15);
     out->word_count=int(r.words.size());
     out->phone_count=int(r.phones.size());

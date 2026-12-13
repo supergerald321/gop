@@ -36,6 +36,14 @@ int main(int argc,char **argv) {
     pooled_score=r.score;
     match=r.recognition;
     phone_score=r.phones[0].score;
+    {
+        gop_options options={1,.10f,.35f,1};
+        CHECK(!gop_configure(e,options));
+        CHECK(gop_read(e,choices[1],&r)==GOP_REJECTED);
+        CHECK(r.recognition==match && !r.text && !r.phone_count && !r.word_count);
+        options.min_match=.50f;
+        CHECK(!gop_configure(e,options));
+    }
     CHECK(gop_set_strict(e,2)==GOP_INVALID);
     CHECK(!gop_set_strict(e,1));
     CHECK(!gop_read(e,choices[1],&r));

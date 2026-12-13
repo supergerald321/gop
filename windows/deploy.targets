@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ModelFile Include="$(DecoderRoot)model\en-us\**\*" />
+    <DecoderNotice Include="$(DecoderRoot)LICENSE;$(DecoderRoot)NOTICES;$(DecoderRoot)cmudict-LICENSE;$(DecoderRoot)webrtc-LICENSE;$(DecoderRoot)webrtc-PATENTS" />
+  </ItemGroup>
+  <Target Name="CopySpeechAssets" AfterTargets="Build">
+    <Copy SourceFiles="@(ModelFile)" DestinationFolder="$(OutDir)model\en-us\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(DecoderNotice)" DestinationFolder="$(OutDir)licenses\pocketsphinx" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(SourceRoot)LICENSE" DestinationFolder="$(OutDir)licenses" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(SourceRoot)gop.h;$(DecoderRoot)test\data\goforward.raw" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
