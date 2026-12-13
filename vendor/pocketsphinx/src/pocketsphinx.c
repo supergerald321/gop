@@ -756,8 +756,7 @@ ps_set_alignment(ps_decoder_t *ps, ps_alignment_t *al)
         if (ps_alignment_populate(al) < 0)
             goto error_out;
     }
-    else
-        al = ps_alignment_retain(al);
+    /* state_align_search_init retains the supplied alignment. */
     search = state_align_search_init("_state_align", ps->config, ps->acmod, al);
     if (search == NULL)
         goto error_out;
@@ -770,6 +769,39 @@ error_out:
     if (new_alignment)
         ps_alignment_free(al);
     return -1;
+}
+
+/* Retry a failed word search with an unconstrained pronunciation path.
+ * Bound the frame-by-state history allocated for this extra pass. */
+int
+gop_retry_alignment(ps_decoder_t *ps, const char *text, int frames)
+{
+    ps_alignment_t *al = ps_alignment_init(ps->d2p);
+    char *copy = ckd_salloc(text);
+    char *word = copy;
+    int result = -1;
+    int silence = dict_silwid(ps->dict);
+    ps_alignment_add_word(al, silence, 0, 0);
+    while (*word) {
+        char *space = strchr(word, ' ');
+        int wid;
+        if (space)
+            *space = 0;
+        wid = dict_wordid(ps->dict, word);
+        if (wid == BAD_S3WID || !ps_alignment_add_word(al, wid, 0, 0))
+            goto done;
+        if (!space)
+            break;
+        word = space + 1;
+    }
+    ps_alignment_add_word(al, silence, 0, 0);
+    if (ps_alignment_populate(al) == 0 && ps_alignment_n_states(al) <= frames
+        && ps_alignment_n_states(al) <= 4000000 / (frames + 256))
+        result = ps_set_alignment(ps, al);
+done:
+    ckd_free(copy);
+    ps_alignment_free(al);
+    return result;
 }
 
 int

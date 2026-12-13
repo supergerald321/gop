@@ -135,6 +135,9 @@ typedef struct allphone_search_s {
     /* Hypothesis DAG */
     glist_t segments;
 
+    /* Best emitting-state cost for each base phone in each frame. */
+    int16 *phone_costs;
+    int32 cost_capacity;
     ptmr_t perf; /**< Performance counter */
 
 } allphone_search_t;

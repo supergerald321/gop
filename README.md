@@ -12,7 +12,8 @@ cmake --build build --parallel
 (cd build && ctest --output-on-failure)
 cmake --install build --prefix "$PWD/dist"
 dist/bin/speech dist/model/en-us speech.wav
-dist/bin/speech dist/model/en-us speech.wav "Go forward ten meters."
+dist/bin/speech --age 9 dist/model/en-us speech.wav "Go forward ten meters."
+dist/bin/speech --strict dist/model/en-us speech.wav "Go forward ten meters."
 dist/bin/speech dist/model/en-us mic ship sheep shop
 ```
 
@@ -30,11 +31,23 @@ Call gop_read with English text, gop_free_speech without a prompt or gop_choose 
 
 gop_configure takes min_match, margin, min_asr and strictness in that order. Defaults are 0.50, 0.10, 0.35 and 1.0. Thresholds range from 0 to 1. Strictness ranges from 0.25 to 4, with larger values reducing partial credit. These are experimental settings.
 
+## Strict grading
+
+Standard grading is the default. Use `--strict` on the CLI, `gop_set_strict(engine, 1)` in C or `speech.setStrict(true)` on Android. Pass 0 or false to restore standard grading. The setting persists across resets. Set it for each learner when sharing a handle.
+
+Strict grading squares each normalized sentence and phone score. A standard 70 becomes 49 and 90 becomes 81. Word scores average the adjusted phones. This preset combines with the numeric strictness exponent in gop_configure. Recognition, match thresholds and candidate ranking use the original settings in both modes. The preset applies a stricter grading policy to all learners, including those with high human ratings.
+
 ## Scoring and evidence
 
-Free speech uses an N-gram decoder and gates the inferred prompt on mean word posterior. Reading uses a supplied prompt. Both compare an independent phone sequence against two-pass word and state alignment. Phone scores combine transformed acoustic score per frame (60%) and matching phone overlap (40%), then apply strictness. The overall mean is discounted for detected speech outside aligned words. Assessment confidence measures temporal coverage, dominant phone overlap and available speech. All these estimates are uncalibrated. A phone disagreement can reflect decoder error.
+Free speech uses an N-gram decoder and checks the mean word posterior before assessing the inferred prompt. Reading uses the supplied prompt. Both run an independent phone search followed by word and state alignment. If the word search fails or omits words, a bounded second attempt aligns the dictionary phone sequence directly, with silence at each end. It skips overly large frame-by-state histories.
 
-Choice mode ranks candidates by 55% overall score and 45% weakest word, then checks the absolute threshold and runner-up margin. Cost grows with list length. Recognition reports the candidate match for choices and overall match for reading. A normalized duplicate rejects the list. Teacher grading, age or accent adjustments, reliable detection of insertions and deletions, and prosody metrics need further work. Test with held-out speakers before using scores for educational decisions.
+For each aligned phone, the engine compares the expected phone's best emitting state with the best competing phone state on each frame. It averages the signed log cost margins over the segment. A compact logistic regression fitted to expert phone grades combines this relative acoustic fit with alignment fit, independently decoded phone overlap, duration, neighboring sounds, position, utterance quality and phone identity. Word scores average the resulting phone grades. The detected phone is the dominant overlapping independent hypothesis. Decoder disagreement is weak evidence of a learner error. Scores cluster high. A 50-point phone cutoff missed 812 of 813 expert errors in standard mode. See the [phone evaluation](evaluation/README.md#phoneme-results) before interpreting individual grades.
+
+The overall grade uses acoustic fit, competition, overlap, duration and coverage. It interpolates a calibration curve learned from human sentence accuracy ratings and caps the grade when acoustic evidence is weak. Reading checks the geometric mean of acoustic evidence and temporal confidence against min_match. Recognition reports that match for reading, mean word posterior for free speech and candidate match for choices. Assessment confidence measures temporal coverage, dominant phone overlap and available speech. These confidence values are heuristic.
+
+Use gop_set_age(engine, years), --age YEARS or Speech.setAge(years) to select the under-18 or adult grade calibration. The default 0 uses pooled data. Age persists until changed and affects the overall grade only. Clear it between learners when reusing an engine. The acoustic model is generic US English. The grade mapping was fitted to Mandarin-speaking learners reading English. See [evaluation results](evaluation/README.md) for limitations.
+
+Single-word choices use a stricter transform of phone evidence and temporal confidence and allow a direct alignment retry. Phrase choices retain the original weighting of 55% overall acoustic match and 45% weakest word. Both check min_match and the runner-up margin. Cost grows with list length. A normalized duplicate rejects the list.
 
 ## Other platform targets
 
@@ -56,6 +69,6 @@ cmake --build arm
 
 ## Verification and provenance
 
-The C integration test uses the upstream goforward.raw recording. Static and shared builds were tested on Ubuntu 24.04 x86-64. Windows, Android, older Ubuntu, 32-bit platforms and physical microphones remain unverified. No representative child or ESL corpus or teacher labels were available. Recognition error rates, FAR/FRR, teacher correlation and subgroup performance remain unmeasured.
+The C integration test uses the upstream goforward.raw recording. Static and shared builds were tested on Ubuntu 24.04 x86-64. Windows, Android, older Ubuntu, 32-bit platforms and physical microphones remain unverified. The evaluation covers prompted speech and limited digit choices. Free-speech word error rate, classroom noise performance and teacher agreement across accents remain unmeasured.
 
-The wrapper is MIT licensed. The vendor directory contains the C library subset, model files and test recording from [PocketSphinx v5.0.4](https://github.com/cmusphinx/pocketsphinx/tree/v5.0.4). Its CMake files were trimmed for embedding and use project-relative includes. Preserve its license, source notices, WebRTC and CMUdict terms and the acoustic model README in distributions. Separate commercial clearance of the complete model bundle remains open.
+The wrapper is MIT licensed. The vendor directory contains the C library subset, model files and test recording from [PocketSphinx v5.0.4](https://github.com/cmusphinx/pocketsphinx/tree/v5.0.4). Its CMake files were trimmed for embedding and use project-relative includes. Local decoder changes capture base-phone costs, support a constrained-memory alignment retry and release alignment resources. Preserve its license, source notices, WebRTC and CMUdict terms and the acoustic model README in distributions. Separate commercial clearance of the complete model bundle remains open.

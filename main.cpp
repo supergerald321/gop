@@ -1,14 +1,37 @@
 #include "display.h"
 #include <iostream>
 #include <cstring>
+#include <cstdlib>
 int main(int argc,char **argv) {
+    int age=0;
+    bool strict=false;
+    while (argc>1) {
+        if (!std::strcmp(argv[1],"--strict")) {
+            strict=true;
+            ++argv;
+            --argc;
+            continue;
+        }
+        if (argc<3 || std::strcmp(argv[1],"--age")) break;
+        char *end=NULL;
+        long years=std::strtol(argv[2],&end,10);
+        if (!*argv[2] || *end || years<0 || years>120) {
+            std::cerr<<"Age must be an integer from 0 to 120.\n";
+            return GOP_INVALID;
+        }
+        age=int(years);
+        argv+=2;
+        argc-=2;
+    }
     if (argc<3) {
-        std::cerr<<"Usage: speech MODEL_DIR FILE.wav|mic [REFERENCE | CHOICE1 CHOICE2 ...]\n";
+        std::cerr<<"Usage: speech [--strict] [--age YEARS] MODEL_DIR FILE.wav|mic [REFERENCE | CHOICE1 CHOICE2 ...]\n";
         return 2;
     }
     gop_engine *e=gop_create();
     int rc=GOP_INTERNAL;
     if (e) rc=argc==3 ? gop_load(e,argv[1]) : gop_load_compact(e,argv[1]);
+    if (!rc) rc=gop_set_strict(e,strict);
+    if (!rc) rc=gop_set_age(e,age);
     if (!rc) rc=std::strcmp(argv[2],"mic")?gop_wav(e,argv[2]):gop_record(e,30);
     gop_result result={};
     result.choice=-1;

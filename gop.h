@@ -39,6 +39,11 @@ GOP_API int gop_load(gop_engine *, const char *directory);
 GOP_API int gop_load_compact(gop_engine *, const char *directory);
 GOP_API void gop_unload(gop_engine *);
 GOP_API int gop_configure(gop_engine *, gop_options);
+/* Age in years, or 0 to use the pooled calibration. Persists across utterances. */
+GOP_API int gop_set_age(gop_engine *, int years);
+/* 1 squares normalized grades, 0 restores standard grading.
+   This setting persists across resets and preserves recognition thresholds. */
+GOP_API int gop_set_strict(gop_engine *, int enabled);
 GOP_API int gop_reset(gop_engine *);
 GOP_API int gop_feed(gop_engine *, const short *mono_16000, int samples);
 GOP_API int gop_vad(const gop_engine *);

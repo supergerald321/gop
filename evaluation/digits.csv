@@ -1,0 +1,61 @@
+id,accent,spoken,baseline_grade,revised_grade,baseline_choice,revised_choice,baseline_outside,revised_outside
+0_jackson_1,USA,zero,59.62,79.64,zero,zero,-,-
+1_jackson_1,USA,one,68.19,83.18,one,one,-,-
+2_jackson_1,USA,two,63.66,78.95,two,two,-,-
+3_jackson_1,USA,three,,,-,-,-,-
+4_jackson_1,USA,four,,,-,-,-,-
+5_jackson_1,USA,five,,,-,-,-,-
+6_jackson_1,USA,six,,,-,-,-,-
+7_jackson_1,USA,seven,,79.61,-,seven,-,-
+8_jackson_1,USA,eight,,,-,-,-,-
+9_jackson_1,USA,nine,53.29,80.45,nine,nine,-,-
+0_theo_1,USA,zero,51.64,76.49,zero,zero,-,-
+1_theo_1,USA,one,54.07,81.46,one,one,-,-
+2_theo_1,USA,two,,73.1,-,-,-,-
+3_theo_1,USA,three,56.37,83.65,three,three,-,-
+4_theo_1,USA,four,,,-,-,-,-
+5_theo_1,USA,five,,72.32,-,five,-,nine
+6_theo_1,USA,six,,77.57,-,six,-,-
+7_theo_1,USA,seven,56.61,79.92,seven,seven,-,-
+8_theo_1,USA,eight,50.91,80.23,eight,eight,-,-
+9_theo_1,USA,nine,,,-,-,-,-
+0_nicolas_1,Belgian French,zero,,,-,-,-,-
+1_nicolas_1,Belgian French,one,,79.28,-,one,-,-
+2_nicolas_1,Belgian French,two,53.14,65.01,two,-,-,-
+3_nicolas_1,Belgian French,three,,68.4,-,-,-,-
+4_nicolas_1,Belgian French,four,,60.29,-,-,-,-
+5_nicolas_1,Belgian French,five,,64.92,-,five,-,nine
+6_nicolas_1,Belgian French,six,,,-,-,-,-
+7_nicolas_1,Belgian French,seven,,,-,-,nine,-
+8_nicolas_1,Belgian French,eight,,,-,-,-,-
+9_nicolas_1,Belgian French,nine,68.65,83.8,nine,nine,-,-
+0_george_1,Greek,zero,,75.76,-,zero,-,-
+1_george_1,Greek,one,,77.82,-,one,-,-
+2_george_1,Greek,two,51.95,66.37,two,two,-,-
+3_george_1,Greek,three,,,-,-,-,-
+4_george_1,Greek,four,,,-,-,-,-
+5_george_1,Greek,five,,,-,-,-,-
+6_george_1,Greek,six,,67.08,-,six,eight,-
+7_george_1,Greek,seven,,67.41,-,-,-,-
+8_george_1,Greek,eight,51.71,74.03,eight,eight,-,-
+9_george_1,Greek,nine,69.37,76.61,nine,nine,-,-
+0_lucas_1,German,zero,,,-,-,-,-
+1_lucas_1,German,one,70.53,85.55,one,one,-,-
+2_lucas_1,German,two,,,-,-,-,-
+3_lucas_1,German,three,68.43,85.05,three,three,-,-
+4_lucas_1,German,four,68.23,81.07,four,four,-,-
+5_lucas_1,German,five,,68.28,-,five,-,-
+6_lucas_1,German,six,,,-,-,-,-
+7_lucas_1,German,seven,52.91,82.82,seven,seven,-,-
+8_lucas_1,German,eight,66.83,82.58,eight,eight,-,-
+9_lucas_1,German,nine,77.56,84.32,nine,nine,one,one
+0_yweweler_1,German,zero,,68.82,-,zero,-,-
+1_yweweler_1,German,one,63.5,83.21,one,one,-,-
+2_yweweler_1,German,two,93.35,87.14,two,two,-,-
+3_yweweler_1,German,three,,73.37,-,three,-,-
+4_yweweler_1,German,four,,,-,-,-,eight
+5_yweweler_1,German,five,,,-,-,-,-
+6_yweweler_1,German,six,,,-,-,-,-
+7_yweweler_1,German,seven,,77.89,-,seven,-,-
+8_yweweler_1,German,eight,72.83,84.33,eight,eight,-,-
+9_yweweler_1,German,nine,,,-,-,-,-

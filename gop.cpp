@@ -1,4 +1,6 @@
 #include "gop.h"
+#include "calibration.h"
+#include "phone_model.h"
 #include <pocketsphinx.h>
 #include <cstdlib>
 #include <cstdio>
@@ -10,11 +12,66 @@
 #include <vector>
 using namespace std;
 
+extern "C" {
+const void *gop_costs(ps_decoder_t *);
+double gop_margin(const void *, const char *, int, int);
+int gop_retry_alignment(ps_decoder_t *, const char *, int);
+}
+
+struct PhoneEvidence {
+    double fit, agreement, relative;
+    int frames;
+
+    double strength() const {
+        return .50*fit + .30*relative + .20*agreement;
+    }
+};
+
+// Feature order is shared with the optional calibration export. Context
+// is clipped at the utterance boundaries, including for single phones.
+static void phone_features(const vector<PhoneEvidence> &phones, size_t i,
+                           double quality, double confidence, double *out) {
+    const PhoneEvidence &p=phones[i];
+    double before=i ? phones[i-1].strength() : p.strength();
+    double after=i+1<phones.size() ? phones[i+1].strength() : p.strength();
+    out[0]=1;
+    out[1]=p.fit;
+    out[2]=p.agreement;
+    out[3]=p.relative;
+    out[4]=p.frames<=3;
+    out[5]=min(1.0,p.frames/9.0);
+    out[6]=min(1.0,max(0.0,(p.frames-15)/20.0));
+    out[7]=before;
+    out[8]=after;
+    out[9]=i==0;
+    out[10]=i+1==phones.size();
+    out[11]=quality;
+    out[12]=confidence;
+    out[13]=p.fit*min(before,after);
+}
+
+static double phone_grade(const char *phone,const double *features) {
+    double logit=0;
+    for (size_t i=0;i<sizeof(phone_weights)/sizeof(phone_weights[0]);++i)
+        logit+=features[i]*phone_weights[i];
+    for (size_t i=0;i<sizeof(phone_bias)/sizeof(phone_bias[0]);++i) {
+        if (!strcmp(phone,phone_bias[i].name)) {
+            logit+=phone_bias[i].value;
+            break;
+        }
+    }
+    return 1/(1+exp(-logit));
+}
+
 struct Report {
+#ifdef GOP_EVALUATION
+    vector<double> features;
+#endif
     deque<string> labels;
     vector<gop_phone> phones;
     vector<gop_word> words;
-    float score, confidence;
+    float score, confidence, match;
+    double quality;
     const char *keep(const string &s) {
         labels.push_back(s);
         return labels.back().c_str();
@@ -23,12 +80,12 @@ struct Report {
 struct gop_engine {
     ps_decoder_t *ps;
     ps_vad_t *vad;
-    bool compact;
+    bool compact, strict;
     vector<short> audio;
-    int state, voiced, quiet;
+    int state, voiced, quiet, age;
     gop_options options;
     Report result;
-    gop_engine():ps(NULL),vad(NULL),compact(false),state(0),voiced(0),quiet(0) {
+    gop_engine():ps(NULL),vad(NULL),compact(false),strict(false),state(0),voiced(0),quiet(0),age(0) {
         options.min_match=.50f;
         options.margin=.10f;
         options.min_asr=.35f;
@@ -117,6 +174,16 @@ int gop_configure(gop_engine *e,gop_options o) {
     e->options=o;
     return GOP_OK;
 }
+int gop_set_age(gop_engine *e,int years) {
+    if (!e || years<0 || years>120) return GOP_INVALID;
+    e->age=years;
+    return GOP_OK;
+}
+int gop_set_strict(gop_engine *e,int enabled) {
+    if (!e || (enabled!=0 && enabled!=1)) return GOP_INVALID;
+    e->strict=enabled!=0;
+    return GOP_OK;
+}
 int gop_vad(const gop_engine *e) { return e ? e->state : -1; }
 int gop_feed(gop_engine *e,const short *samples,int n) try {
     if (!e || !e->vad || !samples || n<=0) return GOP_INVALID;
@@ -186,14 +253,31 @@ static vector<Segment> listen(gop_engine *e) {
     }
     return heard;
 }
-static bool align_text(gop_engine *e,const string &text,const vector<Segment> &heard,Report &r) {
+// Interpolate adjacent training bins. Age affects the reported grade only.
+static double grade(double quality,int age) {
+    const double *curve=calibration[age==0 ? 0 : (age<18 ? 1 : 2)];
+    double position=10*min(1.0,max(0.0,quality));
+    int left=min(9,int(position));
+    double estimate=curve[left]+(position-left)*(curve[left+1]-curve[left]);
+    // Preserve ordering when adjacent training bins have the same grade.
+    return .8*estimate+2*position;
+}
+
+static bool align_text(gop_engine *e,const string &text,const vector<Segment> &heard,
+                       const void *costs,bool retry,bool choice,Report &r) {
     ps_decoder_t *ps=e->ps;
-    if (ps_activate_search(ps,NULL)<0 || ps_set_align_text(ps,text.c_str())<0 ||
-        !decode(e) || ps_set_alignment(ps,NULL)<0 || !decode(e)) return false;
+    if (ps_activate_search(ps,NULL)<0) return false;
+    if (retry) {
+        if (gop_retry_alignment(ps,text.c_str(),int(e->audio.size()/160))<0) return false;
+    } else if (ps_set_align_text(ps,text.c_str())<0 || !decode(e) ||
+               ps_set_alignment(ps,NULL)<0) return false;
+    if (!decode(e)) return false;
     ps_alignment_t *al=ps_get_alignment(ps);
     if (!al) return false;
     string aligned;
-    float total=0;
+    vector<PhoneEvidence> observations;
+    double evidence_sum=0, quality_sum=0;
+    double choice_sum=0, weakest=1;
     int covered=0, duration=0, aligned_frames=0, dominant=0;
     for (size_t i=0;i<heard.size();++i) duration+=heard[i].end-heard[i].start;
     for (ps_alignment_iter_t *w=ps_alignment_words(al);w;w=ps_alignment_iter_next(w)) {
@@ -205,6 +289,7 @@ static bool align_text(gop_engine *e,const string &text,const vector<Segment> &h
         int start,len;
         ps_alignment_iter_seg(w,&start,&len);
         gop_word word={r.keep(label),start*10,(start+len)*10,0};
+        double word_match=0;
         size_t first=r.phones.size();
         for (ps_alignment_iter_t *p=ps_alignment_iter_children(w);p;p=ps_alignment_iter_next(p)) {
             int acoustic=ps_alignment_iter_seg(p,&start,&len);
@@ -223,23 +308,71 @@ static bool align_text(gop_engine *e,const string &text,const vector<Segment> &h
             }
             dominant+=best;
             aligned_frames+=len;
-            // Blend path likelihood per frame with independent phone evidence.
+            // The context-dependent alignment and the context-independent
+            // competitor pass both use scaled negative log costs.
+            double margin=gop_margin(costs,expected.c_str(),start,len);
+            double relative=exp(min(0.0,margin/30));
             double fit=len>0 ? exp(min(0.0,(double(acoustic)/len+6)/30)) : 0;
-            double evidence=len>0 ? .6*fit+.4*match/len : 0;
-            float score=float(100*pow(evidence,e->options.strictness));
+            double agreement=len>0 ? double(match)/len : 0;
+            PhoneEvidence observation={fit,agreement,relative,len};
+            observations.push_back(observation);
+            double evidence=observation.strength();
+            double duration_fit=max(0.0,1.0-abs(len-10)/10.0);
+            evidence_sum+=evidence;
+            quality_sum+=.45*fit+.25*relative+.10*agreement+.20*duration_fit;
+            // Keep the candidate ranking scale independent of grade calibration.
+            if (choice) word_match+=pow(.60*fit+.40*agreement,e->options.strictness);
             gop_phone phone={r.keep(expected),r.keep(detected),int(r.words.size()),
-                             start*10,(start+len)*10,score};
+                             start*10,(start+len)*10,0};
             r.phones.push_back(phone);
-            word.score+=score;
-            total+=score;
         }
-        if (r.phones.size()>first) word.score/=r.phones.size()-first;
+        size_t count=r.phones.size()-first;
+        if (count) {
+            choice_sum+=word_match;
+            weakest=min(weakest,word_match/count);
+        }
         r.words.push_back(word);
     }
     if (aligned!=text || r.phones.empty() || !duration) return false;
     if (aligned_frames<=0) return false;
-    r.confidence=float(dominant)/aligned_frames*min(1.f,float(covered)/duration);
-    r.score=total/r.phones.size()*min(1.f,float(covered)/duration);
+    double coverage=min(1.0,double(covered)/duration);
+    double evidence=evidence_sum/r.phones.size()*coverage;
+    r.confidence=float(double(dominant)/aligned_frames*coverage);
+    r.quality=.75*quality_sum/r.phones.size()+.25*r.confidence;
+    const double exponent=e->options.strictness*(e->strict ? 2.0 : 1.0);
+    const size_t feature_count=sizeof(phone_weights)/sizeof(phone_weights[0]);
+#ifdef GOP_EVALUATION
+    r.features.resize(observations.size()*feature_count);
+#endif
+    // Score after alignment so the local neighborhood and utterance context
+    // are available. Aggregate each word from its contiguous phone span.
+    size_t first=0;
+    for (size_t i=0;i<observations.size();++i) {
+        double features[feature_count];
+        phone_features(observations,i,r.quality,r.confidence,features);
+#ifdef GOP_EVALUATION
+        copy(features,features+feature_count,&r.features[feature_count*i]);
+#endif
+        gop_phone &phone=r.phones[i];
+        phone.score=float(100*pow(phone_grade(phone.expected,features),exponent));
+        gop_word &word=r.words[phone.word];
+        word.score+=phone.score;
+        if (i+1==observations.size() || r.phones[i+1].word!=phone.word) {
+            word.score/=i+1-first;
+            first=i+1;
+        }
+    }
+    double calibrated=min(grade(r.quality,e->age)/100,2*evidence);
+    r.score=float(100*pow(calibrated,exponent));
+    if (!choice) {
+        r.match=float(sqrt(evidence*r.confidence));
+    } else if (r.words.size()==1) {
+        // A single word offers no cross-word evidence. Use a stricter
+        // transform of the phone margin and temporal agreement.
+        r.match=float(pow(evidence*r.confidence,.6*e->options.strictness));
+    } else {
+        r.match=float(.55*choice_sum/r.phones.size()*coverage+.45*weakest);
+    }
     return true;
 }
 static int assess(gop_engine *e,const char *const *items,int n,bool choice,gop_result *out) try {
@@ -271,22 +404,27 @@ static int assess(gop_engine *e,const char *const *items,int n,bool choice,gop_r
     }
     vector<Segment> heard=listen(e);
     if (heard.empty()) return GOP_REJECTED;
+    const void *costs=gop_costs(e->ps);
     float best=-1,second=-1;
     int index=-1;
     for (size_t i=0;i<texts.size();++i) {
         Report r;
-        if (!align_text(e,texts[i],heard,r)) continue;
-        float value=r.score/100;
-        if (choice) {
-            float weakest=1;
-            for (size_t j=0;j<r.words.size();++j)
-                weakest=min(weakest,r.words[j].score/100);
-            value=.55f*value+.45f*weakest;
+        if (!align_text(e,texts[i],heard,costs,false,choice,r)) {
+            if (choice && texts[i].find(' ')!=string::npos) continue;
+            r.words.clear();
+            r.phones.clear();
+            r.labels.clear();
+            if (!align_text(e,texts[i],heard,costs,true,choice,r)) continue;
         }
+        float value=r.match;
         if (value>best) {
             second=best;
             best=value;
             index=int(i);
+#ifdef GOP_EVALUATION
+            e->result.features.swap(r.features);
+#endif
+            e->result.quality=r.quality;
             e->result.score=r.score;
             e->result.confidence=r.confidence;
             e->result.labels.swap(r.labels);
@@ -317,3 +455,13 @@ int gop_free_speech(gop_engine *e,gop_result *out) {
 int gop_choose(gop_engine *e,const char *const *items,int n,gop_result *out) {
     return assess(e,items,n,true,out);
 }
+
+#ifdef GOP_EVALUATION
+extern "C" GOP_API const double *gop_phone_features(const gop_engine *e) {
+    return &e->result.features[0];
+}
+// Read only after a successful assessment in the calibration harness.
+extern "C" GOP_API double gop_quality(const gop_engine *e) {
+    return e->result.quality;
+}
+#endif

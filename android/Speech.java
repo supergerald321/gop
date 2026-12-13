@@ -13,10 +13,21 @@ public final class Speech {
     }
     private static native long open(String directory);
     private static native void destroy(long engine);
+    private static native int configureAge(long engine, int years);
+    private static native int configureStrict(long engine, boolean enabled);
     private static native int reset(long engine);
     private static native int feed(long engine, short[] samples, int length);
     private static native String evaluate(long engine, String[] prompts);
 
+    public synchronized void setAge(int years) {
+        if (handle == 0) throw new IllegalStateException("Engine closed");
+        if (configureAge(handle, years) != 0)
+            throw new IllegalArgumentException("Invalid age");
+    }
+    public synchronized void setStrict(boolean enabled) {
+        if (configureStrict(handle, enabled) != 0)
+            throw new IllegalStateException("Engine closed");
+    }
     public synchronized void close() {
         destroy(handle);
         handle = 0;

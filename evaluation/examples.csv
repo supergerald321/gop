@@ -1,0 +1,43 @@
+id,group,age,expert_accuracy_10,prompt,baseline_grade,revised_grade,revised_status,source,strict_grade
+arctic_a0001_1592748574,native,,,"Author of the danger trail, Philip Steels, etc.",65.55,85.2,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0001_1592748574.wav,72.59
+arctic_a0002_1592748530,native,,,"Not at this particular case, Tom, apologized Whittemore.",63.75,84.63,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0002_1592748530.wav,71.62
+arctic_a0003_1592748500,native,,,For the twentieth time that evening the two men shook hands.,64.94,84.21,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0003_1592748500.wav,70.92
+arctic_a0004_1592748478,native,,,"Lord, but I'm glad to see you again, Phil.",70.55,86.1,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0004_1592748478.wav,74.14
+arctic_a0005_1592748459,native,,,Will we ever forget it.,,85.15,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0005_1592748459.wav,72.51
+arctic_a0006_1592748435,native,,,"God bless 'em, I hope I'll go on seeing them forever.",64.69,84.3,0,https://github.com/rhasspy/dataset-voice-kathleen/blob/master/data/arctic_a0006_1592748435.wav,71.06
+000440175,low,6,4,LOOK THERE,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0044/000440175.WAV,
+014040081,low,7,3,BY DORA'S SHOULDER,,,5,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1404/014040081.WAV,
+014220070,low,7,3,JIM SMELLS FRESH BEEF,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1422/014220070.WAV,
+000920002,low,6,4,BILL LIKES YELLOW,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0092/000920002.WAV,
+069020059,low,12,3,THEY DID NOT SEE THEM ANY MORE,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER6902/069020059.WAV,
+010460153,low,7,4,RELIES COME DO,,76.39,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1046/010460153.WAV,58.36
+096310010,low,26,4,AND THEN THERE WAS HER FACE.,,68.21,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9631/096310010.WAV,46.52
+096080003,low,30,4,YOU MUST NOT THINK OF THE PAST NOW.,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9608/096080003.WAV,
+096350009,low,24,3,AND SHE WAS THE ONLY PERSON LEFT.,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9635/096350009.WAV,
+096260003,low,37,3,IT WAS JUST YOU LAST TIME.,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9626/096260003.WAV,
+096290004,low,25,3,SHE SMILED AT THE TIME.,,63.86,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9629/096290004.WAV,40.78
+096010022,low,25,3,IT IS NOT THE FACE HE KNOWS THOUGH.,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9601/096010022.WAV,
+010460114,medium,7,6,SO LAND WENT INTO THE FAT,,77.0,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1046/010460114.WAV,59.29
+030600023,medium,9,7,DO YOU WANT TO PLAY WITH US,,71.27,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER3060/030600023.WAV,50.8
+010760162,medium,7,7,HOW HAPPY AM,,75.16,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1076/010760162.WAV,56.49
+010500085,medium,8,7,TEDDY HAS A BEAUTIFUL PANTS,55.82,82.63,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1050/010500085.WAV,68.28
+001220129,medium,6,7,MARK LIKE A CABBAGE,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0122/001220129.WAV,
+000920167,medium,6,7,THEY NEED NEW HOMES,54.14,76.34,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0092/000920167.WAV,58.27
+003060028,medium,21,6,PEOPLE MAKE THINGS A LOT MORE DIFFICULT THAN THEY ARE,,71.83,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0306/003060028.WAV,51.6
+007650131,medium,20,6,I LEARNED A LOT DURING THE LAST FEW HOURS,,74.31,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0765/007650131.WAV,55.21
+011810334,medium,23,7,HE MUST ADMIT THAT TO HIMSELF,,78.77,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1181/011810334.WAV,62.05
+096400012,medium,29,7,"TOO LONG, TOO SHORT, TOO BORING?",,56.07,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9640/096400012.WAV,31.44
+011860335,medium,23,7,WHAT DO YOU SAY TO A MIDDLE COURSE,,,6,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1186/011860335.WAV,
+029370108,medium,19,7,HE CALLED FOR EDUCATION CAMPAIGN TARGETING THE ISSUE OF WEAPONS,,76.25,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER2937/029370108.WAV,58.14
+032140169,good,9,9,THEY WERE ALL MERRY,54.86,77.08,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER3214/032140169.WAV,59.42
+095580157,good,15,9,SHE IS A GIRL WITH A LOT OF TALENT,,77.12,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9558/095580157.WAV,59.48
+095550126,good,15,9,WOULD YOU EAT YOUR CAKE TWICE,59.22,82.34,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9555/095550126.WAV,67.79
+000930089,good,6,9,DORA HAS A BIG FOOT,,76.91,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0093/000930089.WAV,59.15
+095530152,good,15,10,HE COULD PAY NO ATTENTION,57.6,83.11,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER9553/095530152.WAV,69.07
+000940049,good,6,9,FIVE EIGHT TWO NINE,,71.3,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0094/000940049.WAV,50.83
+001570165,good,21,9,WANTED TO TAKE MY SON,79.51,88.47,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0157/001570165.WAV,78.28
+021120025,good,20,9,THAT WAS NOT THE PROBLEM,,69.77,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER2112/021120025.WAV,48.68
+021160207,good,20,9,JUST GIVE THEM A CHANCE,53.06,81.26,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER2116/021160207.WAV,66.04
+008110258,good,20,10,SMILE TO COVER UP THE PAIN,61.64,84.02,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0811/008110258.WAV,70.59
+010990162,good,43,9,NEED TO PICK UP MORE OF THIS,68.28,86.9,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER1099/010990162.WAV,75.52
+000240329,good,25,9,MY PEOPLE WILL BRING YOU TO THE SHIP,,78.35,0,https://github.com/jimbozhang/speechocean762/blob/main/WAVE/SPEAKER0024/000240329.WAV,61.38

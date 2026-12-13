@@ -663,6 +663,7 @@ allphone_search_free(ps_search_t * search)
     if (allphs->history)
         blkarray_list_free(allphs->history);
 
+    ckd_free(allphs->phone_costs);
     ckd_free(allphs);
 }
 
@@ -720,8 +721,63 @@ allphone_search_sen_active(allphone_search_t * allphs)
     acmod_clear_active(acmod);
     for (ci = 0; ci < bin_mdef_n_ciphone(mdef); ci++)
         for (p = allphs->ci_phmm[ci]; p; p = p->next)
-            if (hmm_frame(&(p->hmm)) == allphs->frame)
+            if (allphs->ci_only || hmm_frame(&(p->hmm)) == allphs->frame)
                 acmod_activate_hmm(acmod, &(p->hmm));
+}
+
+static void
+save_phone_costs(allphone_search_t *search, const int16 *scores)
+{
+    bin_mdef_t *m = ps_search_acmod(search)->mdef;
+    int count = bin_mdef_n_ciphone(m);
+    int phone, state;
+    int16 *row;
+    if (search->frame >= search->cost_capacity) {
+        search->cost_capacity = search->frame + 256;
+        search->phone_costs = ckd_realloc(search->phone_costs,
+            sizeof(int16) * count * search->cost_capacity);
+    }
+    row = search->phone_costs + search->frame * count;
+    for (phone = 0; phone < count; ++phone) {
+        int ssid = bin_mdef_pid2ssid(m, phone);
+        row[phone] = 32767;
+        for (state = 0; state < bin_mdef_n_emit_state_phone(m, phone); ++state) {
+            int16 cost = scores[bin_mdef_sseq2sen(m, ssid, state)];
+            if (cost < row[phone])
+                row[phone] = cost;
+        }
+    }
+}
+
+/* Borrowed until the next phone search or decoder destruction. */
+const void *
+gop_costs(ps_decoder_t *ps)
+{
+    return ps->search;
+}
+
+/* Signed mean log-likelihood margin against the best alternative per frame.
+ * PocketSphinx uses negative, scaled log costs, so lower is better. */
+double
+gop_margin(const void *data, const char *name, int start, int duration)
+{
+    const allphone_search_t *search = data;
+    bin_mdef_t *m = ps_search_acmod(search)->mdef;
+    int count = bin_mdef_n_ciphone(m);
+    int id = bin_mdef_ciphone_id(m, name);
+    int frame, phone;
+    double sum = 0;
+    if (id < 0 || start < 0 || duration <= 0 || start + duration > search->frame)
+        return -32767;
+    for (frame = start; frame < start + duration; ++frame) {
+        const int16 *row = search->phone_costs + frame * count;
+        int other = 32767;
+        for (phone = 0; phone < count; ++phone)
+            if (phone != id && row[phone] < other)
+                other = row[phone];
+        sum += other - row[id];
+    }
+    return sum / duration;
 }
 
 int
@@ -735,6 +791,8 @@ allphone_search_step(ps_search_t * search, int frame_idx)
     if (!acmod->compallsen)
         allphone_search_sen_active(allphs);
     senscr = acmod_score(acmod, &frame_idx);
+    if (allphs->ci_only)
+        save_phone_costs(allphs, senscr);
     allphs->n_sen_eval += acmod->n_senone_active;
     bestscr = phmm_eval_all(allphs, senscr);
 

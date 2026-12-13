@@ -20,6 +20,14 @@ Java_org_gop_Speech_destroy(JNIEnv *,jclass,jlong h) {
     gop_destroy(reinterpret_cast<gop_engine *>(h));
 }
 extern "C" JNIEXPORT jint JNICALL
+Java_org_gop_Speech_configureAge(JNIEnv *,jclass,jlong h,jint years) {
+    return gop_set_age(reinterpret_cast<gop_engine *>(h),years);
+}
+extern "C" JNIEXPORT jint JNICALL
+Java_org_gop_Speech_configureStrict(JNIEnv *,jclass,jlong h,jboolean enabled) {
+    return gop_set_strict(reinterpret_cast<gop_engine *>(h),enabled == JNI_TRUE);
+}
+extern "C" JNIEXPORT jint JNICALL
 Java_org_gop_Speech_reset(JNIEnv *,jclass,jlong h) {
     return gop_reset(reinterpret_cast<gop_engine *>(h));
 }

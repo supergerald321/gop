@@ -234,6 +234,7 @@ state_align_search_finish(ps_search_t *search)
 	cur = sas->tokens[cur_frame * sas->n_emit_state + cur.id];
         if (cur.id == -1) {
             E_ERROR("Alignment failed in frame %d\n", cur_frame);
+            ps_alignment_iter_free(itor);
             return -1;
         }
         /* State boundary, update alignment entry for next state. */
